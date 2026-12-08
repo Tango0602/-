@@ -1,0 +1,14 @@
+# Compiled Java artifacts
+out/
+bin/
+*.class
+
+# Local runtime task data
+tasks.txt
+
+# Editor / IDE settings
+.vscode/
+
+# OS metadata
+.DS_Store
+Thumbs.db

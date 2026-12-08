@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskTree — Coursework &amp; Subtask Organizer</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="5" rx="1.5"></rect>
+            <rect x="14" y="9" width="7" height="5" rx="1.5"></rect>
+            <rect x="14" y="16" width="7" height="5" rx="1.5"></rect>
+            <path d="M6.5 8v10.5h7.5"></path>
+            <path d="M6.5 11.5H14"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>TaskTree</h1>
+          <p class="subtitle">Organize coursework, projects &amp; nested subtasks</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="sync-badge" class="sync-badge" title="Persisted in pipe-separated tasks.txt">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="sync-label">Synced with tasks.txt</span>
+        </span>
+        <button id="reload-btn" type="button" class="btn btn-ghost" title="Reload tasks from tasks.txt">Reload</button>
+        <button id="save-btn" type="button" class="btn btn-ghost" title="Save tasks to tasks.txt">Save</button>
+      </div>
+    </header>
+
+    <section class="stats-grid" aria-label="Task summary">
+      <article class="stat-card">
+        <span class="stat-label">Incomplete Tasks</span>
+        <strong id="stat-incomplete" class="stat-value">0</strong>
+        <span class="stat-meta">Across all levels</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Completed</span>
+        <strong id="stat-completed" class="stat-value">0</strong>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Due Soon (3d)</span>
+        <strong id="stat-due-soon" class="stat-value stat-amber">0</strong>
+        <span class="stat-meta">Upcoming deadlines</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Overdue</span>
+        <strong id="stat-overdue" class="stat-value stat-red">0</strong>
+        <span class="stat-meta">Needs attention</span>
+      </article>
+    </section>
+
+    <section class="composer-card" aria-labelledby="composer-heading">
+      <div class="composer-header">
+        <h2 id="composer-heading">Add Task or Subtask</h2>
+        <span class="rule-note">Completion is independent per task — finishing a parent never auto-completes subtasks.</span>
+      </div>
+      <form id="create-form" class="composer-form">
+        <div class="field field-grow">
+          <label for="task-title">Title</label>
+          <input id="task-title" name="title" type="text" placeholder="e.g. Distributed Systems Lab 3 or Draft intro section" required maxlength="200">
+        </div>
+        <div class="field">
+          <label for="task-parent">Parent</label>
+          <select id="task-parent" name="parentId">
+            <option value="">Top-level task</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="task-due">Due date</label>
+          <input id="task-due" name="dueDate" type="date">
+        </div>
+        <div class="field field-submit">
+          <button type="submit" class="btn btn-primary">Add Task</button>
+        </div>
+      </form>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+    </section>
+
+    <section class="tree-panel" aria-label="Task tree">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input id="search-input" type="search" placeholder="Search tasks by title or #ID..." aria-label="Search tasks">
+        </div>
+
+        <div class="filter-group" role="tablist" aria-label="Filter tasks">
+          <button type="button" class="filter-pill is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button type="button" class="filter-pill" data-filter="incomplete" role="tab" aria-selected="false">Incomplete</button>
+          <button type="button" class="filter-pill" data-filter="completed" role="tab" aria-selected="false">Completed</button>
+          <button type="button" class="filter-pill" data-filter="due-soon" role="tab" aria-selected="false">Due Soon</button>
+          <button type="button" class="filter-pill" data-filter="overdue" role="tab" aria-selected="false">Overdue</button>
+        </div>
+
+        <div class="tree-controls">
+          <button id="expand-all-btn" type="button" class="btn btn-ghost btn-sm">Expand all</button>
+          <button id="collapse-all-btn" type="button" class="btn btn-ghost btn-sm">Collapse all</button>
+        </div>
+      </div>
+
+      <div id="task-tree" class="task-tree" role="tree"></div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <p id="empty-title" class="empty-title">No tasks yet</p>
+        <p id="empty-subtitle" class="empty-subtitle">Add a top-level task above to start building your study or project tree.</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
